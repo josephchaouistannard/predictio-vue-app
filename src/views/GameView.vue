@@ -84,7 +84,7 @@ const callsValid = computed(() => {
     if (!currentRound.value) { return false }
 
     for (const r of currentRound.value.roundResults) {
-        if (r.tricksCalled! > currentRound.value.cardsDealt) {
+        if (r.tricksCalled! > currentRound.value.cardsDealt || r.tricksCalled! < 0) {
             return false
         }
     }

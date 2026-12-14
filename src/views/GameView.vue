@@ -111,7 +111,7 @@ const wonValid = computed(() => {
 
     let total = 0
     for (const r of currentRound.value.roundResults) {
-        if (r.tricksWon === null || typeof r.tricksWon !== 'number') {
+        if (r.tricksWon === null || typeof r.tricksWon !== 'number' || r.tricksWon < 0) {
             return false
         }
         total += r.tricksWon

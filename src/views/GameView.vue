@@ -4,7 +4,7 @@ import { usePlayerStore } from '@/stores/playerStore';
 import { GamePhase, RoundPhase, Trump, type RoundSetup } from '@/types/appTypes';
 import { KeepAwake } from '@capacitor-community/keep-awake';
 import { App } from '@capacitor/app';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router'
 import RoundParams from '@/components/RoundParams.vue';
 import { TextToSpeech } from '@capacitor-community/text-to-speech';
@@ -157,6 +157,18 @@ const getPlayerResult = (round: any, playerId: string) => {
     return round.roundResults.find((player: any) => player.playerId === playerId) ?? null
 }
 
+const predictingInputs = ref<(HTMLInputElement | null)[]>([])
+function focusNextPredicting(index: number) {
+    const nextIndex = (index + 1) % predictingInputs.value.length
+    predictingInputs.value[nextIndex]?.focus()
+}
+
+const scoringInputs = ref<(HTMLInputElement | null)[]>([])
+function focusNextScoring(index: number) {
+    const nextIndex = (index + 1) % scoringInputs.value.length
+    scoringInputs.value[nextIndex]?.focus()
+}
+
 onMounted(async () => {
     await ps.initialise()
     await gs.initialise()
@@ -193,7 +205,7 @@ onMounted(async () => {
                     </div>
 
                     <div class="list-group player-list">
-                        <div class="list-item player-item" v-for="res in currentRound?.roundResults"
+                        <div class="list-item player-item" v-for="(res, index) in currentRound?.roundResults"
                             :class="{ dealer: res.playPosition === 0 }" :key="res.playerId">
                             <div class="player-info-column">
                                 <div class="player-name">
@@ -210,7 +222,9 @@ onMounted(async () => {
                             <div class="player-actions">
                                 <label class="form-label call-label" :for="`call-${res.playerId}`">Tricks</label>
                                 <input :id="`call-${res.playerId}`" class="form-input call-input" type="number" min="0"
-                                    :max="roundParams?.cardsDealt ?? 0" v-model.number="res.tricksCalled" />
+                                    :max="roundParams?.cardsDealt ?? 0" v-model.number="res.tricksCalled"
+                                    :ref="el => predictingInputs[index] = el as HTMLInputElement | null"
+        @keydown.enter.prevent="focusNextPredicting(index)" />
                             </div>
                         </div>
                     </div>
@@ -259,7 +273,7 @@ onMounted(async () => {
                 <!-- PHASE 3: SCORING -->
                 <div v-if="roundPhase === RoundPhase.Scoring" class="scoring-section">
                     <div class="list-group player-list">
-                        <div class="list-item player-item" v-for="res in currentRound?.roundResults"
+                        <div class="list-item player-item" v-for="(res, index) in currentRound?.roundResults"
                             :class="{ dealer: res.playPosition === 0 }" :key="res.playerId">
                             <div class="player-info-column">
                                 <div class="player-name">
@@ -287,7 +301,8 @@ onMounted(async () => {
                                 <div class="player-actions">
                                     <label class="form-label call-label" :for="`won-${res.playerId}`">Won</label>
                                     <input :id="`won-${res.playerId}`" class="form-input call-input" type="number"
-                                        min="0" :max="roundParams?.cardsDealt ?? 0" v-model.number="res.tricksWon" />
+                                        min="0" :max="roundParams?.cardsDealt ?? 0" v-model.number="res.tricksWon" :ref="el => scoringInputs[index] = el as HTMLInputElement | null"
+        @keydown.enter.prevent="focusNextScoring(index)" />
                                 </div>
                             </div>
                         </div>

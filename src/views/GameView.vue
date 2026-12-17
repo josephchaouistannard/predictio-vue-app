@@ -84,7 +84,7 @@ const callsValid = computed(() => {
     if (!currentRound.value) { return false }
 
     for (const r of currentRound.value.roundResults) {
-        if (r.tricksCalled! > currentRound.value.cardsDealt || r.tricksCalled! < 0) {
+        if (r.tricksCalled! > currentRound.value.cardsDealt || r.tricksCalled! < 0 || !r.tricksCalled) {
             return false
         }
     }
@@ -111,7 +111,7 @@ const wonValid = computed(() => {
 
     let total = 0
     for (const r of currentRound.value.roundResults) {
-        if (r.tricksWon === null || typeof r.tricksWon !== 'number' || r.tricksWon < 0) {
+        if (r.tricksWon === null || typeof r.tricksWon !== 'number' || r.tricksWon < 0 || !r.tricksWon) {
             return false
         }
         total += r.tricksWon
